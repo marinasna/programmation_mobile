@@ -1,6 +1,6 @@
 name: cours_01
 description: "Template 1er cours"
-publish_to: 'none' # Remove this line if you wish to publish to pub.dev
+publish_to: "none" # Remove this line if you wish to publish to pub.dev
 
 version: 1.0.0+1
 
@@ -15,6 +15,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
 
+  flutter_svg: 2.2.3
   flutter_lints: ^6.0.0
 
   openfoodfacts_flutter_lints:
@@ -23,6 +24,11 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+  assets:
+    - assets/apple_logo.svg
+    - assets/facebook_logo.svg
+    - assets/google_logo.svg
 
   # To add assets to your application, add an assets section, like this:
   # assets:
