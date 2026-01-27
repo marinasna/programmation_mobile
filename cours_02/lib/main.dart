@@ -74,7 +74,7 @@ class HomePage extends StatelessWidget {
                     borderRadius: BorderRadius.all(Radius.circular(22.0)),
                   ),
                 ),
-                ////// pour lancer product page (peut etre a enlever)
+                ////// pour lancer product page
                 onPressed: () {
                   Navigator.of(context).push(
                     MaterialPageRoute(

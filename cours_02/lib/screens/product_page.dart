@@ -50,10 +50,49 @@ class ProductPage extends StatelessWidget {
                     'Cassegrain',
                     style: TextStyle(fontSize: 16, color: Colors.grey),
                   ),
+                  const SizedBox(height: 16.0),
+                  const InfoProduit(
+                    label: 'Quantité',
+                    value: '200g (égoutté 130g)',
+                  ),
+                  const InfoProduit(label: 'Vendu', value: 'France'),
                 ],
               ),
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class InfoProduit extends StatelessWidget {
+  final String label;
+  final String value;
+
+  const InfoProduit({super.key, required this.label, required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 12.0),
+      decoration: const BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: Color(0xFFEEEEEE), width: 1.0),
+        ),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 16,
+              color: Color(0xFF333333),
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          Text(value, style: const TextStyle(fontSize: 16, color: Colors.grey)),
         ],
       ),
     );
