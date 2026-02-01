@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:formation_flutter/model/product.dart';
 import 'package:provider/provider.dart';
+import 'dart:convert';
+import 'package:dio/dio.dart';
 
 class ProductPage extends StatelessWidget {
   const ProductPage({super.key});
@@ -15,8 +16,13 @@ class ProductPage extends StatelessWidget {
           builder: (context, notifier, child) {
             final product = notifier.product;
             if (product == null) {
-              return const LoadingPage();
+              if (notifier.isLoading) {
+                return const LoadingPage();
+              } else {
+                return const Center(child: Text("Produit introuvable"));
+              }
             }
+
             return Stack(
               children: [
                 // image du produit
@@ -89,18 +95,111 @@ class ProductPage extends StatelessWidget {
   }
 }
 
+class Product_API {
+  final String? name;
+  final List<String>? brands;
+  final String? quantity;
+  final String? picture;
+  final List<String>? manufacturingCountries;
+  final String? barcode;
+
+  Product_API({
+    this.name,
+    this.brands,
+    this.quantity,
+    this.picture,
+    this.manufacturingCountries,
+    this.barcode,
+  });
+
+  factory Product_API.fromJson(Map<String, dynamic> json) {
+    return Product_API(
+      name: json['name'],
+      brands: json['brands'] is List
+          ? (json['brands'] as List).cast<String>()
+          : json['brands'] != null
+          ? [json['brands']]
+          : null,
+      quantity: json['quantity'],
+      picture: json['pictures']?['front'],
+      manufacturingCountries: json['manufacturingCountries'] is List
+          ? (json['manufacturingCountries'] as List).cast<String>()
+          : json['manufacturingCountries'] != null
+          ? [json['manufacturingCountries']]
+          : null,
+      barcode: json['barcode'],
+    );
+  }
+}
+
+class ProductResponse {
+  final Product_API produit;
+
+  ProductResponse({required this.produit});
+
+  factory ProductResponse.fromJson(Map<String, dynamic> json) {
+    final responseData = json['response'];
+    if (responseData == null) {
+      throw Exception("Produit introuvable");
+    }
+    return ProductResponse(produit: Product_API.fromJson(responseData));
+  }
+}
+
+Product _convertToProduct(Product_API api) {
+  return Product(
+    name: api.name ?? "Nom inconnu",
+    picture: api.picture,
+    barcode: api.barcode ?? "",
+    brands: api.brands,
+    quantity: api.quantity,
+    manufacturingCountries: api.manufacturingCountries,
+  );
+}
+
 class ProductNotifier extends ChangeNotifier {
   Product? _product;
-
-  Product? get product => _product;
+  bool _isLoading = false;
 
   ProductNotifier() {
-    loadProduct();
+    loadProduct("5000159484695");
   }
 
-  void loadProduct() {
-    _product = generateProduct();
+  Product? get product => _product;
+  bool get isLoading => _isLoading;
+
+  Future<void> loadProduct(String barcode) async {
+    _isLoading = true;
     notifyListeners();
+
+    try {
+      final dio = Dio();
+
+      final response = await dio.get(
+        'https://api.formation-flutter.fr/v2/getProduct',
+        queryParameters: {'barcode': barcode},
+      );
+
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> data = (response.data is String)
+            ? jsonDecode(response.data)
+            : response.data;
+
+        if (data['response'] != null) {
+          final apiResponse = ProductResponse.fromJson(data);
+          _product = _convertToProduct(apiResponse.produit);
+        } else {
+          debugPrint('Produit introuvable');
+          _product = null;
+        }
+      }
+    } catch (e) {
+      debugPrint('Erreur réseau : $e');
+      _product = null;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
   }
 }
 
