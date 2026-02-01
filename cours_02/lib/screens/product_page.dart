@@ -1,90 +1,115 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:formation_flutter/model/product.dart';
+import 'package:provider/provider.dart';
 
 class ProductPage extends StatelessWidget {
   const ProductPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return ProductInh(
-      product: generateProduct(),
-      child: Builder(
-        builder: (context) => Scaffold(
-          body: Stack(
-            children: [
-              // image du produit
-              Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                height: 300,
-                child: ProductInh.of(context).picture != null
-                    ? Image.network(
-                        ProductInh.of(context).picture!,
-                        fit: BoxFit.cover,
-                      )
-                    : Container(color: Colors.grey),
-              ),
-              // info produit
-              Positioned.fill(
-                top: 280,
-                child: Container(
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.only(
-                      topLeft: Radius.circular(16.0),
-                      topRight: Radius.circular(16.0),
+    return ChangeNotifierProvider(
+      create: (_) => ProductNotifier(),
+      child: Scaffold(
+        body: Consumer<ProductNotifier>(
+          builder: (context, notifier, child) {
+            final product = notifier.product;
+            if (product == null) {
+              return const LoadingPage();
+            }
+            return Stack(
+              children: [
+                // image du produit
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: 300,
+                  child: product.picture != null
+                      ? Image.network(product.picture!, fit: BoxFit.cover)
+                      : Container(color: Colors.grey),
+                ),
+                // info produit
+                Positioned.fill(
+                  top: 280,
+                  child: Container(
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.only(
+                        topLeft: Radius.circular(16.0),
+                        topRight: Radius.circular(16.0),
+                      ),
                     ),
-                  ),
-                  padding: const EdgeInsets.only(
-                    top: 30.0,
-                    left: 20.0,
-                    right: 20.0,
-                  ),
-                  child: SingleChildScrollView(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          ProductInh.of(context).name ?? 'Nom inconnu',
-                          style: const TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
+                    padding: const EdgeInsets.only(
+                      top: 30.0,
+                      left: 20.0,
+                      right: 20.0,
+                    ),
+                    child: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            product.name ?? 'Nom inconnu',
+                            style: const TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 8.0),
-                        Text(
-                          ProductInh.of(context).brands?.join(", ") ??
-                              'Marque inconnue',
-                          style: const TextStyle(
-                            fontSize: 16,
-                            color: Colors.grey,
+                          const SizedBox(height: 8.0),
+                          Text(
+                            product.brands?.join(", ") ?? 'Marque inconnue',
+                            style: const TextStyle(
+                              fontSize: 16,
+                              color: Colors.grey,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 16.0),
-                        InfoProduit(
-                          label: 'Quantité',
-                          value: ProductInh.of(context).quantity ?? '',
-                        ),
-                        InfoProduit(
-                          label: 'Vendu',
-                          value:
-                              ProductInh.of(
-                                context,
-                              ).manufacturingCountries?.join(", ") ??
-                              '',
-                        ),
-                      ],
+                          const SizedBox(height: 16.0),
+                          InfoProduit(
+                            label: 'Quantité',
+                            value: product.quantity ?? '',
+                          ),
+                          InfoProduit(
+                            label: 'Vendu',
+                            value:
+                                product.manufacturingCountries?.join(", ") ??
+                                '',
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            );
+          },
         ),
       ),
     );
+  }
+}
+
+class ProductNotifier extends ChangeNotifier {
+  Product? _product;
+
+  Product? get product => _product;
+
+  ProductNotifier() {
+    loadProduct();
+  }
+
+  void loadProduct() {
+    _product = generateProduct();
+    notifyListeners();
+  }
+}
+
+class LoadingPage extends StatelessWidget {
+  const LoadingPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Center(child: CircularProgressIndicator());
   }
 }
 
@@ -112,23 +137,5 @@ class InfoProduit extends StatelessWidget {
         ],
       ),
     );
-  }
-}
-
-class ProductInh extends InheritedWidget {
-  const ProductInh({super.key, required super.child, required this.product});
-
-  final Product product;
-
-  static Product of(BuildContext context) {
-    final ProductInh? result = context
-        .dependOnInheritedWidgetOfExactType<ProductInh>();
-    assert(result != null, 'No ProductInh found in context');
-    return result!.product;
-  }
-
-  @override
-  bool updateShouldNotify(ProductInh oldWidget) {
-    return product != oldWidget.product;
   }
 }
